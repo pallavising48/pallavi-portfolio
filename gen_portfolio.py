@@ -1893,7 +1893,7 @@ a:hover { text-decoration: underline; }
 <div class="page-header">
   <div class="page-header-inner">
     <h1 class="page-h1">Teaching &amp; Speaking</h1>
-    <p class="page-sub">I teach non-technical professionals to build real AI workflows, hands-on and in plain English.</p>
+    <p class="page-sub">I teach non-technical professionals to build AI workflows and agents, hands-on, so they work with AI confidently and stay relevant in the AI era.</p>
   </div>
 </div>
 
