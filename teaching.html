@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Teaching &amp; Speaking | Pallavi Singh</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-padding-top: 80px; }
+:root {
+  --bg: #F6F4EF;
+  --fg: #1C1B19;
+  --fg2: #4A4740;
+  --fg3: #5E5A51;
+  --accent: #1F5F5B;
+  --border: #DDD8CD;
+  --border2: #EAE6DD;
+  --white: #FFFFFF;
+  --card: #EFECE5;
+}
+body { font-family: 'IBM Plex Sans', 'Helvetica Neue', Arial, sans-serif; background: var(--bg); color: var(--fg); -webkit-font-smoothing: antialiased; font-size: 16px; line-height: 1.6; }
+a { color: var(--accent); text-decoration: none; }
+a:hover { text-decoration: underline; }
+/* NAV */
+.nav { position: sticky; top: 0; z-index: 100; background: rgba(246,244,239,0.96); backdrop-filter: blur(8px); border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; padding: 1.5rem 6rem; }
+.nav-name { font-family: 'Fraunces', Georgia, serif; font-size: 1.25rem; font-weight: 600; color: var(--fg); text-decoration: none; }
+.nav-name:hover { text-decoration: none; }
+.nav-links { display: flex; gap: 2.25rem; list-style: none; }
+.nav-links a { font-size: 0.9375rem; font-weight: 500; color: var(--fg); }
+.nav-links a.accent { color: var(--accent); }
+.nav-links a:hover { text-decoration: none; opacity: 0.65; }
+/* BUTTONS */
+.btn-primary { display: inline-flex; align-items: center; height: 48px; padding: 0 24px; background: var(--accent); color: var(--white); border-radius: 8px; font-weight: 500; font-size: 0.9375rem; }
+.btn-primary:hover { opacity: 0.85; text-decoration: none; }
+.btn-sm-out { display: inline-flex; align-items: center; height: 40px; padding: 0 18px; border: 1px solid var(--border); color: var(--fg); border-radius: 8px; font-weight: 500; font-size: 0.875rem; }
+.btn-sm-out:hover { opacity: 0.65; text-decoration: none; }
+.btn-cta { display: inline-flex; align-items: center; height: 52px; padding: 0 28px; background: #F6F4EF; color: var(--fg); border-radius: 8px; font-weight: 600; font-size: 0.9375rem; white-space: nowrap; border: none; cursor: pointer; font-family: inherit; }
+.btn-cta:hover { opacity: 0.85; text-decoration: none; }
+/* PILLS */
+.pill-row { display: flex; gap: 0.5rem; flex-wrap: wrap; }
+.pill { padding: 5px 12px; border-radius: 999px; font-size: 0.75rem; font-weight: 600; }
+.pill-live { background: #D8EDE3; color: #1C5A3C; }
+.pill-beyond { background: #E8DEF3; color: #4B2A73; }
+.pill-proto { background: #FBEBD3; color: #7A4A0C; }
+.pill-mvp { background: #DCE8F6; color: #1D4575; }
+.pill-data { background: #F4DDDA; color: #7A2A20; }
+.pill-ent { background: #ECEAE4; color: #3D3A34; }
+/* SECTIONS */
+.section { padding: 3.5rem 6rem 0; }
+.section-inner { max-width: 1440px; margin: 0 auto; }
+.section-head { margin-bottom: 2rem; }
+.section-title { font-family: 'Fraunces', Georgia, serif; font-size: 2.5rem; font-weight: 500; }
+.section-sub { font-size: 1rem; color: var(--fg3); margin-top: 0.5rem; }
+/* PAGE HEADER */
+.page-header { padding: 3.5rem 6rem 0; }
+.page-header-inner { max-width: 1440px; margin: 0 auto; padding-bottom: 2.5rem; border-bottom: 1px solid var(--border); }
+.page-h1 { font-family: 'Fraunces', Georgia, serif; font-size: clamp(2.25rem, 4vw, 3.5rem); font-weight: 500; letter-spacing: -0.02em; margin-bottom: 0.75rem; }
+.page-sub { font-size: 1.125rem; color: var(--fg3); max-width: 680px; }
+/* STAT STRIP */
+.stat-strip { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1.5rem; }
+.stat-tile { background: var(--white); border: 1px solid var(--border); border-radius: 16px; padding: 1.75rem 1.5rem; display: flex; flex-direction: column; gap: 0.5rem; }
+.stat-num { font-family: 'Fraunces', Georgia, serif; font-size: 2.5rem; font-weight: 600; color: var(--accent); line-height: 1; }
+.stat-lbl { font-size: 0.875rem; color: var(--fg2); line-height: 1.4; }
+/* WORKSHOP CARDS */
+.teach-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2rem; }
+.teach-card { background: var(--white); border: 1px solid var(--border); border-radius: 16px; padding: 2rem; display: flex; flex-direction: column; gap: 1rem; }
+.teach-eyebrow { font-size: 0.8125rem; font-weight: 600; color: var(--fg3); text-transform: uppercase; letter-spacing: 0.08em; }
+.teach-card-title { font-family: 'Fraunces', Georgia, serif; font-size: 1.25rem; font-weight: 500; line-height: 1.3; }
+.teach-card-meta { display: flex; flex-direction: column; gap: 0.3rem; font-size: 0.875rem; color: var(--fg2); padding-top: 0.75rem; border-top: 1px solid var(--border2); }
+.teach-card-meta strong { color: var(--fg); font-weight: 600; margin-right: 0.3rem; }
+.teach-numbers { display: flex; align-items: flex-end; gap: 1.75rem; padding-top: 0.25rem; }
+.teach-num-col { display: flex; flex-direction: column; gap: 0.2rem; }
+.teach-num-big { font-family: 'Fraunces', Georgia, serif; font-size: 2.5rem; font-weight: 600; color: var(--fg); line-height: 1; }
+.teach-num-mid { font-family: 'Fraunces', Georgia, serif; font-size: 1.5rem; font-weight: 500; color: var(--fg2); line-height: 1; }
+.teach-num-sm { opacity: 0.65; }
+.teach-num-lbl { font-size: 0.6875rem; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--fg3); }
+.teach-reg-note { font-size: 0.8125rem; color: var(--fg3); font-style: italic; }
+.teach-btn-row { display: flex; gap: 0.75rem; flex-wrap: wrap; }
+.teach-quotes { display: flex; flex-direction: column; gap: 0.75rem; padding-top: 0.75rem; border-top: 1px solid var(--border2); }
+.teach-quote { font-size: 0.9375rem; color: var(--fg2); line-height: 1.65; padding-left: 1rem; border-left: 3px solid var(--accent); font-style: italic; }
+/* MENTORING */
+.mentor-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.5rem; }
+.mentor-card { background: var(--white); border: 1px solid var(--border); border-radius: 12px; padding: 1.5rem; display: flex; flex-direction: column; gap: 0.75rem; }
+.mentor-title { font-family: 'Fraunces', Georgia, serif; font-size: 1.125rem; font-weight: 500; line-height: 1.3; }
+.mentor-desc { font-size: 0.9375rem; color: var(--fg2); line-height: 1.55; flex: 1; }
+.mentor-link { font-size: 0.9375rem; font-weight: 600; }
+/* CTA */
+.teach-cta { margin: 3.5rem 0 3rem; padding: 3.5rem 4rem; background: var(--fg); border-radius: 20px; display: flex; justify-content: space-between; align-items: center; gap: 2rem; flex-wrap: wrap; }
+.teach-cta-title { font-family: 'Fraunces', Georgia, serif; font-size: 2rem; font-weight: 500; color: #F6F4EF; }
+/* RESPONSIVE */
+@media (max-width: 900px) {
+  html { scroll-padding-top: 64px; }
+  .nav { padding: 1rem 1.5rem; }
+  .nav-links { display: none; }
+  .page-header { padding: 2.5rem 1.5rem 0; }
+  .section { padding: 3rem 1.5rem 0; }
+  .stat-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .teach-grid { grid-template-columns: 1fr; }
+  .mentor-grid { grid-template-columns: 1fr; }
+  .teach-cta { padding: 2rem 1.5rem; margin: 2rem 0 1.5rem; flex-direction: column; align-items: flex-start; }
+}
+@media (max-width: 540px) {
+  .stat-strip { grid-template-columns: 1fr; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .status-dot { animation: none; }
+}
+/* VIDEO PLAYER */
+.yt-player { position: relative; border-radius: 10px; overflow: hidden; cursor: pointer; background: #000; margin-top: 1rem; }
+.yt-thumb { width: 100%; display: block; aspect-ratio: 16/9; object-fit: cover; }
+.yt-play { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; background: none; border: none; cursor: pointer; width: 100%; padding: 0; }
+.yt-play svg { filter: drop-shadow(0 2px 8px rgba(0,0,0,0.4)); transition: transform 0.15s; }
+.yt-player:hover .yt-play svg { transform: scale(1.1); }
+.yt-player.playing { aspect-ratio: 16/9; }
+/* MODAL */
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); border: 0; }
+.modal-overlay { position: fixed; inset: 0; background: rgba(28,27,25,0.65); z-index: 500; display: flex; align-items: center; justify-content: center; padding: 1.5rem; opacity: 0; pointer-events: none; transition: opacity 0.2s; }
+.modal-overlay.open { opacity: 1; pointer-events: auto; }
+.modal-box { background: var(--white); border-radius: 16px; padding: 2.5rem; width: 100%; max-width: 540px; position: relative; max-height: 90vh; overflow-y: auto; }
+.modal-close { position: absolute; top: 1.25rem; right: 1.25rem; border: none; background: none; font-size: 1.25rem; cursor: pointer; color: var(--fg2); padding: 0.25rem; line-height: 1; font-family: inherit; }
+.modal-close:hover { color: var(--fg); }
+.modal-title { font-family: 'Fraunces', Georgia, serif; font-size: 1.75rem; font-weight: 500; margin-bottom: 1.5rem; }
+.modal-form { display: flex; flex-direction: column; gap: 1rem; }
+.form-group { display: flex; flex-direction: column; gap: 0.35rem; }
+.form-group label { font-size: 0.875rem; font-weight: 600; color: var(--fg); }
+.opt { font-weight: 400; color: var(--fg2); }
+.form-group input, .form-group textarea { border: 1px solid var(--border); border-radius: 8px; padding: 0.75rem 1rem; font-size: 0.9375rem; font-family: inherit; color: var(--fg); background: var(--bg); outline: none; }
+.form-group input:focus, .form-group textarea:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(31,95,91,0.12); }
+.form-group textarea { min-height: 110px; resize: vertical; }
+.form-status { font-size: 0.9375rem; min-height: 1.4rem; }
+.form-status.ok { color: #1C5A3C; }
+.form-status.err { color: #7A2A20; }
+.btn-submit { align-self: flex-start; height: 48px; padding: 0 24px; background: var(--accent); color: var(--white); border: none; border-radius: 8px; font-size: 0.9375rem; font-weight: 500; cursor: pointer; font-family: inherit; }
+.btn-submit:hover { opacity: 0.85; }
+.btn-submit:disabled { opacity: 0.5; cursor: not-allowed; }
+@media (max-width: 540px) {
+  .modal-box { padding: 1.75rem 1.25rem; }
+}
+</style>
+</head>
+<body>
+
+<nav class="nav">
+  <a class="nav-name" href="/">Pallavi Singh</a>
+  <ul class="nav-links">
+    <li><a href="/">Portfolio</a></li>
+    <li><a href="/teaching" class="accent">Teaching &amp; Speaking</a></li>
+    <li><a href="/#contact">Contact</a></li>
+  </ul>
+</nav>
+
+<!-- PAGE HEADER -->
+<div class="page-header">
+  <div class="page-header-inner">
+    <h1 class="page-h1">Teaching &amp; Speaking</h1>
+    <p class="page-sub">I teach non-technical professionals to build real AI workflows, hands-on and in plain English.</p>
+  </div>
+</div>
+
+<!-- STAT STRIP -->
+<section class="section">
+  <div class="section-inner">
+    <div class="stat-strip">
+      <div class="stat-tile">
+        <span class="stat-num">3</span>
+        <span class="stat-lbl">live AI workshops</span>
+      </div>
+      <div class="stat-tile">
+        <span class="stat-num">174</span>
+        <span class="stat-lbl">registrations across 3 sessions</span>
+      </div>
+      <div class="stat-tile">
+        <span class="stat-num">500+</span>
+        <span class="stat-lbl">students taught as a Graduate Teaching Assistant at UIC, with 61% performance improvement</span>
+      </div>
+      <div class="stat-tile">
+        <span class="stat-num">2</span>
+        <span class="stat-lbl">hackathon teams mentored, 1 winner</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- WORKSHOPS -->
+<section class="section" id="workshops">
+  <div class="section-inner">
+    <div class="section-head">
+      <h2 class="section-title">Workshops</h2>
+    </div>
+    <div class="teach-grid">
+<article class="teach-card"><p class="teach-eyebrow">MediMate Foundation, co-hosted with Women in Big Data Bay Area</p><h3 class="teach-card-title">Vibe Coding for Beginners: Build &amp; Launch Your Own Portfolio</h3><div class="teach-card-meta"><span><strong>Date</strong> Oct 15, 2026</span><span><strong>Audience</strong> Non-technical professionals and career switchers</span></div><div class="pill-row"><span class="pill pill-ent">Claude Code</span><span class="pill pill-ent">GitHub</span><span class="pill pill-ent">Vercel</span></div><div class="teach-numbers"><div class="teach-num-col"><span class="teach-num-big">71</span><span class="teach-num-lbl">registrations</span></div><div class="teach-num-col teach-num-sm"><span class="teach-num-mid">38</span><span class="teach-num-lbl">live attendees</span></div></div></article>
+<article class="teach-card"><p class="teach-eyebrow">AI-Powered Women Academy, Tooling Tuesday</p><h3 class="teach-card-title">AI Inbox Triage with Gmail, Claude, Make.com and Airtable</h3><div class="teach-card-meta"><span><strong>Date</strong> Nov 17, 2026</span><span><strong>Audience</strong> Small business owners and operations teams</span></div><div class="pill-row"><span class="pill pill-ent">Gmail</span><span class="pill pill-ent">Claude API</span><span class="pill pill-ent">Make.com</span><span class="pill pill-ent">Airtable</span></div><div class="teach-numbers"><div class="teach-num-col"><span class="teach-num-big">34</span><span class="teach-num-lbl">registrations</span></div></div><div class="yt-player" data-embed="https://www.youtube-nocookie.com/embed/Z1iAZH9D0E8?autoplay=1"><img class="yt-thumb" src="https://i.ytimg.com/vi/Z1iAZH9D0E8/hqdefault.jpg" alt="Workshop recording" loading="lazy"><button class="yt-play" aria-label="Play recording"><svg viewBox="0 0 68 48" width="56" height="40" aria-hidden="true"><path d="M66.52,7.74c-.78-2.93-2.49-5.41-5.42-6.19C55.79,.13,34,0,34,0S12.21,.13,6.9,1.55C3.97,2.33,2.27,4.81,1.48,7.74C0.06,13.05,0,24,0,24s0.06,10.95,1.48,16.26c.78,2.93,2.49,5.41,5.42,6.19C12.21,47.87,34,48,34,48s21.79-.13,27.1-1.55c2.93-.78,4.64-3.26,5.42-6.19C67.94,34.95,68,24,68,24S67.94,13.05,66.52,7.74z" fill="#f00"/><path d="M 45,24 27,14 27,34" fill="#fff"/></svg></button></div></article>
+<article class="teach-card"><p class="teach-eyebrow">AI-Powered Women Academy, Tooling Tuesday</p><h3 class="teach-card-title">Stop Re-Prompting: Turn a Task You Repeat Every Week into a Reusable Claude Skill</h3><div class="teach-card-meta"><span><strong>Date</strong> Dec 8, 2026</span><span><strong>Audience</strong> Professionals who use Claude every week</span></div><div class="pill-row"><span class="pill pill-ent">Claude Skills</span></div><div class="teach-numbers"><div class="teach-num-col"><span class="teach-num-big">69</span><span class="teach-num-lbl">registrations</span></div></div></article>
+    </div>
+  </div>
+</section>
+
+<!-- MENTORING -->
+<section class="section" id="mentoring">
+  <div class="section-inner">
+    <div class="section-head">
+      <h2 class="section-title">Mentoring</h2>
+    </div>
+    <div class="mentor-grid">
+      <div class="mentor-card">
+        <h3 class="mentor-title">MediMate Foundation Healthcare Innovation Hackathon</h3>
+        <p class="mentor-desc">Coached 2 teams from concept to deployed build. 1 team won.</p>
+      </div>
+      <div class="mentor-card">
+        <h3 class="mentor-title">The Hackathon Mentor Playbook</h3>
+        <p class="mentor-desc">A free Notion guide for mentors.</p>
+        <a href="https://fluorescent-nape-0e9.notion.site/The-Hackathon-Mentor-Playbook-3c7501561dd2818193b4f96101270b5c" class="mentor-link" target="_blank">Read the playbook &rarr;</a>
+      </div>
+      <div class="mentor-card">
+        <div class="teach-eyebrow">Upcoming</div>
+        <h3 class="mentor-title">Ship It Society</h3>
+        <p class="mentor-desc">Fremont High School hackathon club. Talk: &ldquo;Why Find Your First 5 Customers Before You Build?&rdquo;</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- TOPICS I TEACH -->
+<section class="section">
+  <div class="section-inner">
+    <div class="section-head">
+      <h2 class="section-title">Topics I teach</h2>
+    </div>
+    <div class="pill-row">
+      <span class="pill pill-beyond">No-code AI automation</span>
+      <span class="pill pill-mvp">Claude Skills</span>
+      <span class="pill pill-proto">Building with Claude Code</span>
+      <span class="pill pill-data">Evals for non-technical teams</span>
+      <span class="pill pill-ent">Building safely with AI</span>
+      <span class="pill pill-live">Portfolio building with AI</span>
+    </div>
+  </div>
+</section>
+
+<!-- FORMATS -->
+<section class="section">
+  <div class="section-inner">
+    <div class="section-head">
+      <h2 class="section-title">Formats</h2>
+    </div>
+    <div class="pill-row">
+      <span class="pill pill-live">Live workshop</span>
+      <span class="pill pill-mvp">Hands-on build session</span>
+      <span class="pill pill-ent">Mentoring</span>
+      <span class="pill pill-beyond">Guest lecture</span>
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section class="section" style="padding-bottom:3rem;">
+  <div class="section-inner">
+    <div class="teach-cta">
+      <h2 class="teach-cta-title">Bring a hands-on AI session to your team</h2>
+      <button class="btn-cta" id="btn-book">Book a session</button>
+    </div>
+  </div>
+</section>
+
+<!-- MODAL: Book a session -->
+<div class="modal-overlay" id="book-modal" role="dialog" aria-modal="true" aria-labelledby="modal-heading">
+  <div class="modal-box">
+    <button class="modal-close" id="modal-close" aria-label="Close">&times;</button>
+    <h2 class="modal-title" id="modal-heading">Book a session</h2>
+    <form id="book-form" class="modal-form" novalidate>
+      <input type="hidden" name="access_key" value="f58cfe79-cc8c-4f5d-8ade-13943eeea358">
+      <input type="hidden" name="subject" value="Enquiry on Hands-on AI session">
+      <input type="hidden" name="from_name" value="Portfolio Teaching Page">
+      <input type="checkbox" name="botcheck" class="sr-only" tabindex="-1" autocomplete="off" aria-hidden="true">
+      <div class="form-group">
+        <label for="f-name">Name</label>
+        <input type="text" id="f-name" name="name" required placeholder="Your name">
+      </div>
+      <div class="form-group">
+        <label for="f-email">Email</label>
+        <input type="email" id="f-email" name="email" required placeholder="you@example.com">
+      </div>
+      <div class="form-group">
+        <label for="f-phone">Contact number <span class="opt">(optional)</span></label>
+        <input type="tel" id="f-phone" name="phone" placeholder="+1 555 000 0000">
+      </div>
+      <div class="form-group">
+        <label for="f-msg">Message</label>
+        <textarea id="f-msg" name="message" required placeholder="Tell me about your team and what you&#39;d like to explore."></textarea>
+      </div>
+      <div id="form-status" class="form-status" role="status"></div>
+      <button type="submit" class="btn-submit">Send</button>
+    </form>
+  </div>
+</div>
+
+<script>
+(function() {
+  document.querySelectorAll('.yt-player').forEach(function(el) {
+    el.addEventListener('click', function() {
+      var embed = el.dataset.embed;
+      el.classList.add('playing');
+      el.innerHTML = '';
+      var iframe = document.createElement('iframe');
+      iframe.src = embed;
+      iframe.setAttribute('allow', 'autoplay; encrypted-media; fullscreen');
+      iframe.setAttribute('allowfullscreen', '');
+      iframe.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;border:none;';
+      el.appendChild(iframe);
+    }, {once: true});
+  });
+
+  var modal = document.getElementById('book-modal');
+  var openBtn = document.getElementById('btn-book');
+  var closeBtn = document.getElementById('modal-close');
+  var form = document.getElementById('book-form');
+  var status = document.getElementById('form-status');
+
+  function openModal() {
+    modal.classList.add('open');
+    document.body.style.overflow = 'hidden';
+    var first = form.querySelector('[name="name"]');
+    if (first) first.focus();
+  }
+  function closeModal() {
+    modal.classList.remove('open');
+    document.body.style.overflow = '';
+  }
+
+  if (openBtn) openBtn.addEventListener('click', openModal);
+  if (closeBtn) closeBtn.addEventListener('click', closeModal);
+  if (modal) modal.addEventListener('click', function(e) {
+    if (e.target === modal) closeModal();
+  });
+  document.addEventListener('keydown', function(e) {
+    if (e.key === 'Escape' && modal && modal.classList.contains('open')) closeModal();
+  });
+
+  if (form) {
+    form.addEventListener('submit', function(e) {
+      e.preventDefault();
+      var btn = form.querySelector('.btn-submit');
+      btn.disabled = true;
+      btn.textContent = 'Sending...';
+      status.textContent = '';
+      status.className = 'form-status';
+      fetch('https://api.web3forms.com/submit', {
+        method: 'POST',
+        body: new FormData(form)
+      })
+      .then(function(r) { return r.json(); })
+      .then(function(result) {
+        if (result.success) {
+          status.textContent = "Thanks, I'll get back to you soon.";
+          status.className = 'form-status ok';
+          form.reset();
+        } else {
+          throw new Error(result.message || 'submission error');
+        }
+      })
+      .catch(function() {
+        status.innerHTML = 'Something went wrong. <a href="https://www.linkedin.com/in/singh-pallavi-singh/" target="_blank">Message me on LinkedIn</a>.';
+        status.className = 'form-status err';
+      })
+      .finally(function() {
+        btn.disabled = false;
+        btn.textContent = 'Send';
+      });
+    });
+  }
+})();
+</script>
+
+</body>
+</html>

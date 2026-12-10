@@ -1,7 +1,119 @@
-import base64
+import base64, re
+
+WEB3FORMS_KEY = 'f58cfe79-cc8c-4f5d-8ade-13943eeea358'
 
 with open('C:/Users/palsi/OneDrive/Desktop/Portfolio/photo.webp', 'rb') as f:
     photo_b64 = 'data:image/webp;base64,' + base64.b64encode(f.read()).decode()
+
+# ── Teaching & Speaking session data ─────────────────────────────────────────
+# Add a new workshop by appending one dict to this list.
+SESSIONS = [
+    {
+        "title": "Vibe Coding for Beginners: Build &amp; Launch Your Own Portfolio",
+        "host": "MediMate Foundation, co-hosted with Women in Big Data Bay Area",
+        "date": "Oct 15, 2026",
+        "audience": "Non-technical professionals and career switchers",
+        "tools": ["Claude Code", "GitHub", "Vercel"],
+        "registrations": 71,
+        "live_attendees": 38,
+        "recording_url": "",
+        "guide_url": "",
+        "feedback_url": "",
+        "quotes": [],
+    },
+    {
+        "title": "AI Inbox Triage with Gmail, Claude, Make.com and Airtable",
+        "host": "AI-Powered Women Academy, Tooling Tuesday",
+        "date": "Nov 17, 2026",
+        "audience": "Small business owners and operations teams",
+        "tools": ["Gmail", "Claude API", "Make.com", "Airtable"],
+        "registrations": 34,
+        "live_attendees": None,
+        "recording_url": "https://youtu.be/Z1iAZH9D0E8",
+        "guide_url": "",
+        "feedback_url": "",
+        "quotes": [],
+    },
+    {
+        "title": "Stop Re-Prompting: Turn a Task You Repeat Every Week into a Reusable Claude Skill",
+        "host": "AI-Powered Women Academy, Tooling Tuesday",
+        "date": "Dec 8, 2026",
+        "audience": "Professionals who use Claude every week",
+        "tools": ["Claude Skills"],
+        "registrations": 69,
+        "live_attendees": None,
+        "recording_url": "",
+        "guide_url": "",
+        "feedback_url": "",
+        "quotes": [],
+    },
+]
+
+def _get_yt_id(url):
+    m = re.search(r'(?:youtu\.be/|[?&]v=)([A-Za-z0-9_-]{11})', url)
+    return m.group(1) if m else None
+
+_YT_SVG = ('<svg viewBox="0 0 68 48" width="56" height="40" aria-hidden="true">'
+           '<path d="M66.52,7.74c-.78-2.93-2.49-5.41-5.42-6.19C55.79,.13,34,0,34,0'
+           'S12.21,.13,6.9,1.55C3.97,2.33,2.27,4.81,1.48,7.74C0.06,13.05,0,24,0,24'
+           's0.06,10.95,1.48,16.26c.78,2.93,2.49,5.41,5.42,6.19'
+           'C12.21,47.87,34,48,34,48s21.79-.13,27.1-1.55'
+           'c2.93-.78,4.64-3.26,5.42-6.19C67.94,34.95,68,24,68,24'
+           'S67.94,13.05,66.52,7.74z" fill="#f00"/>'
+           '<path d="M 45,24 27,14 27,34" fill="#fff"/>'
+           '</svg>')
+
+def _ws_card(s):
+    tools = ''.join(f'<span class="pill pill-ent">{t}</span>' for t in s['tools'])
+    has_reg = s['registrations'] is not None
+    has_live = s['live_attendees'] is not None
+    nums = ''
+    if has_reg or has_live:
+        parts = []
+        if has_reg:
+            reg = s['registrations']
+            parts.append(f'<div class="teach-num-col"><span class="teach-num-big">{reg}</span><span class="teach-num-lbl">registrations</span></div>')
+        if has_live:
+            live = s['live_attendees']
+            parts.append(f'<div class="teach-num-col teach-num-sm"><span class="teach-num-mid">{live}</span><span class="teach-num-lbl">live attendees</span></div>')
+        nums = '<div class="teach-numbers">' + ''.join(parts) + '</div>'
+    video_html = ''
+    vid_id = _get_yt_id(s.get('recording_url', ''))
+    if vid_id:
+        embed = f'https://www.youtube-nocookie.com/embed/{vid_id}?autoplay=1'
+        thumb = f'https://i.ytimg.com/vi/{vid_id}/hqdefault.jpg'
+        video_html = (f'<div class="yt-player" data-embed="{embed}">'
+                      f'<img class="yt-thumb" src="{thumb}" alt="Workshop recording" loading="lazy">'
+                      f'<button class="yt-play" aria-label="Play recording">{_YT_SVG}</button>'
+                      f'</div>')
+    btns = ''
+    if s.get('guide_url'):
+        url = s['guide_url']
+        btns += f'<a href="{url}" class="btn-sm-out" target="_blank">Get the guide</a>'
+    if s.get('feedback_url'):
+        url = s['feedback_url']
+        btns += f'<a href="{url}" class="btn-sm-out" target="_blank">Feedback</a>'
+    btn_row = '<div class="teach-btn-row">' + btns + '</div>' if btns else ''
+    quotes_html = ''.join(
+        '<blockquote class="teach-quote">' + q + '</blockquote>'
+        for q in s.get('quotes', [])
+    )
+    quotes_block = '<div class="teach-quotes">' + quotes_html + '</div>' if quotes_html else ''
+    host = s['host']; title = s['title']; date = s['date']; audience = s['audience']
+    return (f'<article class="teach-card">'
+            f'<p class="teach-eyebrow">{host}</p>'
+            f'<h3 class="teach-card-title">{title}</h3>'
+            f'<div class="teach-card-meta">'
+            f'<span><strong>Date</strong> {date}</span>'
+            f'<span><strong>Audience</strong> {audience}</span>'
+            f'</div>'
+            f'<div class="pill-row">{tools}</div>'
+            + nums + video_html + btn_row + quotes_block +
+            '</article>')
+
+WORKSHOP_CARDS_HTML = '\n'.join(_ws_card(s) for s in SESSIONS)
+
+# ─────────────────────────────────────────────────────────────────────────────
 
 html_template = """<!DOCTYPE html>
 <html lang="en">
@@ -14,6 +126,7 @@ html_template = """<!DOCTYPE html>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-padding-top: 80px; }
 :root {
   --bg: #F6F4EF;
   --fg: #1C1B19;
@@ -55,7 +168,7 @@ a:hover { text-decoration: underline; }
 /* HERO */
 .hero {
   display: flex; align-items: center; gap: 5rem;
-  padding: 6rem;
+  padding: 2rem 6rem 4rem;
   max-width: 1440px; margin: 0 auto;
 }
 .hero-left { flex: 1; display: flex; flex-direction: column; gap: 1.5rem; max-width: 700px; }
@@ -105,14 +218,14 @@ a:hover { text-decoration: underline; }
 .photo-wrap img { width: 100%; height: 100%; object-fit: cover; object-position: top center; display: block; }
 
 /* SECTION COMMONS */
-.section { padding: 7rem 6rem 0; }
+.section { padding: 3.5rem 6rem 0; }
 .section-inner { max-width: 1440px; margin: 0 auto; }
 .section-head { display: flex; flex-direction: column; gap: 0.75rem; margin-bottom: 2rem; }
 .section-title { font-family: 'Fraunces', Georgia, serif; font-size: 2.5rem; font-weight: 500; }
 .section-sub { font-size: 1rem; color: var(--fg3); }
 
 /* SKILLS TICKER */
-.ticker-section { padding: 4rem 0 0; }
+.ticker-section { padding: 2.5rem 0 0; }
 .ticker-container {
   overflow: hidden; border-top: 1px solid var(--border); border-bottom: 1px solid var(--border);
   background: var(--white);
@@ -149,11 +262,6 @@ a:hover { text-decoration: underline; }
   transition: box-shadow 0.2s;
 }
 .featured-card:hover { box-shadow: 0 4px 24px rgba(0,0,0,0.08); }
-.card-media {
-  height: 240px; background: var(--fg); color: #D9D4C9;
-  display: flex; flex-direction: column; align-items: center; justify-content: center;
-  gap: 12px; font-size: 14px;
-}
 .card-body { padding: 2rem; display: flex; flex-direction: column; gap: 1rem; flex: 1; }
 .pill-row { display: flex; gap: 0.5rem; flex-wrap: wrap; }
 .pill {
@@ -310,6 +418,7 @@ a:hover { text-decoration: underline; }
 
 /* RESPONSIVE */
 @media (max-width: 900px) {
+  html { scroll-padding-top: 64px; }
   .nav { padding: 1rem 1.5rem; }
   .nav-links { display: none; }
   .hero { flex-direction: column-reverse; padding: 2.5rem 1.5rem; gap: 2rem; }
@@ -340,6 +449,7 @@ a:hover { text-decoration: underline; }
     <li><a href="#best">Best of my work</a></li>
     <li><a href="#client">Pro bono client work</a></li>
     <li><a href="#all">Other AI Products &amp; Analytics</a></li>
+    <li><a href="teaching.html">Teaching &amp; Speaking</a></li>
     <li><a href="#contact" class="accent">Contact</a></li>
   </ul>
 </nav>
@@ -347,7 +457,7 @@ a:hover { text-decoration: underline; }
 <!-- HERO -->
 <section class="hero">
   <div class="hero-left">
-    <div class="status-badge"><span class="status-dot"></span> Open to new roles</div>
+    <div class="status-badge"><span class="status-dot"></span> Open to new roles &nbsp;&middot;&nbsp; Open to relocation</div>
     <p style="font-size:1.25rem;font-weight:700;color:var(--fg);margin:0 0 0.35rem;">Hi, I&rsquo;m Pallavi</p>
     <h1 class="hero-title">I find the problem hiding inside the process</h1>
     <p class="hero-bio">Seven years across SAP, ServiceNow, and Fortune 500 delivery taught me to read patterns in data and operational chaos before anyone else in the room calls it a problem. I ship internal tools, API integrations, and AI agents. I work at both ends, with engineers on what is technically feasible and with users on what actually matters.</p>
@@ -407,10 +517,6 @@ a:hover { text-decoration: underline; }
 
       <!-- Snaccly -->
       <article class="featured-card">
-        <div class="card-media">
-          <svg width="48" height="48" viewBox="0 0 48 48" fill="none" stroke="#D9D4C9" stroke-width="2"><circle cx="24" cy="24" r="22"></circle><path d="M20 16 L32 24 L20 32 Z"></path></svg>
-          <span>Demo video coming soon</span>
-        </div>
         <div class="card-body">
           <div class="pill-row">
             <span class="pill pill-beyond">Beyond MVP</span>
@@ -438,10 +544,6 @@ a:hover { text-decoration: underline; }
 
       <!-- InsightLoop -->
       <article class="featured-card">
-        <div class="card-media">
-          <svg width="48" height="48" viewBox="0 0 48 48" fill="none" stroke="#D9D4C9" stroke-width="2"><circle cx="24" cy="24" r="22"></circle><path d="M20 16 L32 24 L20 32 Z"></path></svg>
-          <span>Demo video coming soon</span>
-        </div>
         <div class="card-body">
           <div class="pill-row" style="margin-bottom:0.5rem;">
             <span class="pill pill-mvp">MVP</span>
@@ -469,10 +571,6 @@ a:hover { text-decoration: underline; }
 
       <!-- Accenture Payroll -->
       <article class="featured-card">
-        <div class="card-media">
-          <svg width="48" height="48" viewBox="0 0 48 48" fill="none" stroke="#D9D4C9" stroke-width="2"><circle cx="24" cy="24" r="22"></circle><path d="M20 16 L32 24 L20 32 Z"></path></svg>
-          <span>Demo video coming soon</span>
-        </div>
         <div class="card-body">
           <div class="client-header" style="margin-bottom:0.5rem;">
             <span class="client-eyebrow">Accenture &middot; SAP &middot; Payroll</span>
@@ -498,10 +596,6 @@ a:hover { text-decoration: underline; }
 
       <!-- Capgemini -->
       <article class="featured-card">
-        <div class="card-media">
-          <svg width="48" height="48" viewBox="0 0 48 48" fill="none" stroke="#D9D4C9" stroke-width="2"><circle cx="24" cy="24" r="22"></circle><path d="M20 16 L32 24 L20 32 Z"></path></svg>
-          <span>Demo video coming soon</span>
-        </div>
         <div class="card-body">
           <div class="client-header" style="margin-bottom:0.5rem;">
             <span class="client-eyebrow">Capgemini &middot; Fortune 500 &middot; Enterprise SaaS</span>
@@ -696,7 +790,7 @@ a:hover { text-decoration: underline; }
           </div>
           <div class="proto-box">
             <div class="proto-box-title">M&amp;A risk synthesis</div>
-            <div class="proto-box-desc">Vendor overlap, people gaps, and 90-day financial risk — cited, grounded, cross-company.</div>
+            <div class="proto-box-desc">Vendor overlap, people gaps, and 90-day financial risk, cited, grounded, and cross-company.</div>
           </div>
         </div>
         <div class="all-card-metric">2 agents &middot; 2 Azure tenants &middot; 3 risk scenarios &middot; Microsoft Agents League Hackathon</div>
@@ -770,7 +864,7 @@ a:hover { text-decoration: underline; }
     <div class="case-meta">
       <span><strong>Role:</strong> Founder and Product Lead</span>
       <span><strong>Stack:</strong> Vanilla JS &middot; Astro &middot; Supabase &middot; Vercel &middot; Web Speech API</span>
-      <span><strong>Status:</strong> MVP v1 Live &mdash; app.snacclyai.com</span>
+      <span><strong>Status:</strong> MVP v1 Live at app.snacclyai.com</span>
     </div>
     <div style="margin:1.75rem 0 0.5rem;">
       <div style="font-size:0.6875rem;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;color:var(--accent);margin-bottom:0.75rem;">At a Glance</div>
@@ -795,40 +889,40 @@ a:hover { text-decoration: underline; }
     </div>
     <div class="case-body">
       <h2>The Problem</h2>
-      <p>Non-technical professionals — marketers, consultants, PMs, HR, analysts — hear AI terms in meetings and don't know what they mean. They're capable and busy. They know they're behind and they're not looking for a lecture. Existing options were either too technical (courses, papers) or too shallow (Twitter threads and listicles). Nobody was building first-hand, skill-based AI literacy in a format that actually fit into a commute.</p>
+      <p>Non-technical professionals (marketers, consultants, PMs, HR, analysts) hear AI terms in meetings and don't know what they mean. They're capable and busy. They know they're behind and they're not looking for a lecture. Existing options were either too technical (courses, papers) or too shallow (Twitter threads and listicles). Nobody was building first-hand, skill-based AI literacy in a format that actually fit into a commute.</p>
 
       <h2>Who It's For</h2>
       <p>Validated through 50+ customer interviews and Reddit sentiment analysis across communities with 500K+ daily visitors, the product serves three personas:</p>
       <ul>
-        <li><strong>The curious worker:</strong> Marketers, PMs, consultants, HR, sales — anyone who hears AI terms in meetings and wants to follow along confidently.</li>
+        <li><strong>The curious worker:</strong> Marketers, PMs, consultants, HR, sales: anyone who hears AI terms in meetings and wants to follow along confidently.</li>
         <li><strong>The early-career professional:</strong> New grads and students who need AI literacy to be competitive in their field.</li>
         <li><strong>The manager:</strong> Team leads who need enough vocabulary to evaluate AI proposals without a technical co-pilot.</li>
       </ul>
       <p>Snaccly is not a coding course. It builds vocabulary and intuition, not implementation skills. The tone stays plain English throughout.</p>
 
       <h2>The Core Mechanic: The Byte</h2>
-      <p>Every lesson is a Byte — a four-beat sequence designed to fit inside sixty seconds. The progression forces understanding before retrieval:</p>
+      <p>Every lesson is a Byte: a four-beat sequence designed to fit inside sixty seconds. The progression forces understanding before retrieval:</p>
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin:1rem 0 1.5rem;">
         <div style="background:var(--card);border:1px solid var(--border);border-radius:10px;padding:1.25rem;">
-          <div style="font-size:0.75rem;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;color:var(--accent);margin-bottom:0.5rem;">01 &mdash; Definition</div>
+          <div style="font-size:0.75rem;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;color:var(--accent);margin-bottom:0.5rem;">01: Definition</div>
           <div style="font-size:0.875rem;color:var(--fg2);line-height:1.5;">One plain-English sentence. No jargon, no hedging. A 60-second countdown timer runs during the definition screen.</div>
         </div>
         <div style="background:var(--card);border:1px solid var(--border);border-radius:10px;padding:1.25rem;">
-          <div style="font-size:0.75rem;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;color:var(--accent);margin-bottom:0.5rem;">02 &mdash; Analogy</div>
-          <div style="font-size:0.875rem;color:var(--fg2);line-height:1.5;">"In everyday life..." — one sentence mapping the concept to something familiar. Makes abstract terms stick.</div>
+          <div style="font-size:0.75rem;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;color:var(--accent);margin-bottom:0.5rem;">02: Analogy</div>
+          <div style="font-size:0.875rem;color:var(--fg2);line-height:1.5;">"In everyday life..." - one sentence mapping the concept to something familiar. Makes abstract terms stick.</div>
         </div>
         <div style="background:var(--card);border:1px solid var(--border);border-radius:10px;padding:1.25rem;">
-          <div style="font-size:0.75rem;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;color:var(--accent);margin-bottom:0.5rem;">03 &mdash; Common Mistake</div>
+          <div style="font-size:0.75rem;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;color:var(--accent);margin-bottom:0.5rem;">03: Common Mistake</div>
           <div style="font-size:0.875rem;color:var(--fg2);line-height:1.5;">One sentence on how people misuse or misunderstand the concept. Addresses the actual confusion, not a theoretical one.</div>
         </div>
         <div style="background:var(--card);border:1px solid var(--border);border-radius:10px;padding:1.25rem;">
-          <div style="font-size:0.75rem;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;color:var(--accent);margin-bottom:0.5rem;">04 &mdash; Quiz</div>
+          <div style="font-size:0.75rem;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;color:var(--accent);margin-bottom:0.5rem;">04: Quiz</div>
           <div style="font-size:0.875rem;color:var(--fg2);line-height:1.5;">Two scenario questions, 60 seconds each. Scored server-side. Options shuffled on display. Correct answer is always position [0] in the raw data.</div>
         </div>
       </div>
 
       <h2>The 6 Learning Tracks</h2>
-      <p>100 Bytes across 6 tracks. Concepts within each track are sequenced so every term used in a definition was taught in an earlier Byte — prerequisite ordering built into the content architecture:</p>
+      <p>100 Bytes across 6 tracks. Concepts within each track are sequenced so every term used in a definition was taught in an earlier Byte. Prerequisite ordering built into the content architecture:</p>
       <ul>
         <li><strong>AI Basics (23 Bytes):</strong> The foundation everyone needs</li>
         <li><strong>Working With AI (15 Bytes):</strong> Get dramatically better results</li>
@@ -864,7 +958,7 @@ a:hover { text-decoration: underline; }
       </ul>
 
       <h2>Tech Stack</h2>
-      <p>No build step for the app — JS and CSS are served directly, cache-busted via <code>?v=N</code> query strings. All content lives in a single <code>bytes.json</code> file compiled at build time by a Python script. Quiz scoring never touches the browser. AI search never generates at runtime — a term not in the library returns a miss and gets logged.</p>
+      <p>No build step for the app: JS and CSS are served directly, cache-busted via <code>?v=N</code> query strings. All content lives in a single <code>bytes.json</code> file compiled at build time by a Python script. Quiz scoring never touches the browser. AI search never generates at runtime: a term not in the library returns a miss and gets logged.</p>
       <ul>
         <li><strong>App:</strong> Vanilla JS (no framework, no build step)</li>
         <li><strong>Marketing site:</strong> Astro, server-rendered</li>
@@ -1063,7 +1157,7 @@ a:hover { text-decoration: underline; }
     <div class="case-meta">
       <span><strong>Role:</strong> Founder and Product Lead</span>
       <span><strong>Stack:</strong> MuleRun &middot; Claude API &middot; Prompt Engineering</span>
-      <span><strong>Stage:</strong> MVP Shipped &mdash; mulerun.com</span>
+      <span><strong>Stage:</strong> MVP Shipped at mulerun.com</span>
     </div>
     <div style="margin:1.75rem 0 0.5rem;">
       <div style="font-size:0.6875rem;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;color:var(--accent);margin-bottom:0.75rem;">Impact at a Glance</div>
@@ -1091,53 +1185,53 @@ a:hover { text-decoration: underline; }
       <p>Enterprise knowledge workers spend 30 to 40 percent of their time finding and synthesizing information before they can act on it. Research workflows are fragmented across departments, stateless across sessions, and siloed across teams. A strategy team's competitive analysis never reaches the product team. An analyst's findings disappear when they move to a new role. There is no institutional research memory.</p>
       <p>The problem is not that existing tools are bad. It is that they each solve a different, adjacent problem:</p>
       <ul>
-        <li><strong>Hebbia:</strong> Deep document analysis — but $10K per seat, finance and legal only.</li>
-        <li><strong>Glean:</strong> Finding information already inside your company — but no synthesis of new external research.</li>
-        <li><strong>Perplexity Enterprise:</strong> Real-time web search with cited answers — but no multi-step workflows or session memory.</li>
-        <li><strong>AlphaSense:</strong> Market intelligence for finance — but no use for Product, HR, Legal, or R&amp;D.</li>
+        <li><strong>Hebbia:</strong> Deep document analysis, but $10K per seat, finance and legal only.</li>
+        <li><strong>Glean:</strong> Finding information already inside your company, but no synthesis of new external research.</li>
+        <li><strong>Perplexity Enterprise:</strong> Real-time web search with cited answers, but no multi-step workflows or session memory.</li>
+        <li><strong>AlphaSense:</strong> Market intelligence for finance, but no use for Product, HR, Legal, or R&amp;D.</li>
       </ul>
 
       <h2>What I Built</h2>
       <p>InsightLoop is a cross-functional AI research agent running structured, cited research workflows for any enterprise team, in any domain, for any audience. Built and published on MuleRun's Knowledge Network in a single day. A 4-step workflow that turns any research question into a sourced executive brief:</p>
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin:1rem 0 1.5rem;">
         <div style="background:var(--card);border:1px solid var(--border);border-radius:10px;padding:1.25rem;">
-          <div style="font-size:0.75rem;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;color:var(--accent);margin-bottom:0.5rem;">01 &mdash; Decompose</div>
+          <div style="font-size:0.75rem;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;color:var(--accent);margin-bottom:0.5rem;">01: Decompose</div>
           <div style="font-size:0.875rem;color:var(--fg2);line-height:1.5;">Breaks any research question into 5 focused, non-overlapping sub-questions with rationale and coverage logic.</div>
         </div>
         <div style="background:var(--card);border:1px solid var(--border);border-radius:10px;padding:1.25rem;">
-          <div style="font-size:0.75rem;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;color:var(--accent);margin-bottom:0.5rem;">02 &mdash; Gather</div>
+          <div style="font-size:0.75rem;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;color:var(--accent);margin-bottom:0.5rem;">02: Gather</div>
           <div style="font-size:0.875rem;color:var(--fg2);line-height:1.5;">2&ndash;3 credible sources per sub-question: T1/T2/T3 tier, date, URL, key data point. 10&ndash;15 sources per session.</div>
         </div>
         <div style="background:var(--card);border:1px solid var(--border);border-radius:10px;padding:1.25rem;">
-          <div style="font-size:0.75rem;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;color:var(--accent);margin-bottom:0.5rem;">03 &mdash; Synthesize</div>
+          <div style="font-size:0.75rem;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;color:var(--accent);margin-bottom:0.5rem;">03: Synthesize</div>
           <div style="font-size:0.875rem;color:var(--fg2);line-height:1.5;">3&ndash;5 cross-cutting insights connecting findings across sub-questions. Flags contradictions without being prompted.</div>
         </div>
         <div style="background:var(--card);border:1px solid var(--border);border-radius:10px;padding:1.25rem;">
-          <div style="font-size:0.75rem;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;color:var(--accent);margin-bottom:0.5rem;">04 &mdash; Brief</div>
+          <div style="font-size:0.75rem;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;color:var(--accent);margin-bottom:0.5rem;">04: Brief</div>
           <div style="font-size:0.875rem;color:var(--fg2);line-height:1.5;">Audience-specific executive brief under 600 words. Strategic implications, key risks, 5 next research topics.</div>
         </div>
       </div>
 
       <h2>Key Product Decisions</h2>
       <ul>
-        <li><strong>Customer discovery before building.</strong> Before writing a single prompt, I called a senior at T-Mobile working on SpaceX satellite services and asked directly: is there a recurring, high-effort task your team does that an AI agent could solve? She described research fragmentation — findings that don't persist anywhere useful once the report is done. She confirmed the pain was real. That is customer discovery.</li>
+        <li><strong>Customer discovery before building.</strong> Before writing a single prompt, I called a senior at T-Mobile working on SpaceX satellite services and asked directly: is there a recurring, high-effort task your team does that an AI agent could solve? She described research fragmentation: findings that don't persist anywhere useful once the report is done. She confirmed the pain was real. That is customer discovery.</li>
         <li><strong>Task environment over Agent Builder.</strong> MuleRun's Agent Builder was in beta and unstable. I chose the proven Task environment. Reliability over architectural elegance for a prototype. Zero platform bugs across all test sessions.</li>
-        <li><strong>Test InsightLoop on its own market first.</strong> If the agent researched the competitive landscape for AI research tools and produced accurate output, I would know whether the quality was real — because I already knew that market. It produced verified data from a16z, Bessemer, MIT, Menlo Ventures, and Gartner. Three statistics spot-checked at source URLs. All three confirmed accurate. Self-validating prototype.</li>
-        <li><strong>Contradiction detection as core, not optional.</strong> Enterprise users don't trust AI tools that present all findings with equal authority. In Session 2 on HR burnout, the agent caught unprompted that PMC peer-reviewed research shows wellness apps have 40%+ attrition, while Wellhub CEO surveys show 82% positive ROI. It resolved the tension: CEOs measure satisfaction, not sustained burnout reduction. A measurement gap, not a contradiction. That is senior analyst behavior — without guidance.</li>
+        <li><strong>Test InsightLoop on its own market first.</strong> If the agent researched the competitive landscape for AI research tools and produced accurate output, I would know whether the quality was real, because I already knew that market. It produced verified data from a16z, Bessemer, MIT, Menlo Ventures, and Gartner. Three statistics spot-checked at source URLs. All three confirmed accurate. Self-validating prototype.</li>
+        <li><strong>Contradiction detection as core, not optional.</strong> Enterprise users don't trust AI tools that present all findings with equal authority. In Session 2 on HR burnout, the agent caught unprompted that PMC peer-reviewed research shows wellness apps have 40%+ attrition, while Wellhub CEO surveys show 82% positive ROI. It resolved the tension: CEOs measure satisfaction, not sustained burnout reduction. A measurement gap, not a contradiction. That is senior analyst behavior, without any guidance.</li>
         <li><strong>Prompt engineering as product design.</strong> After three test sessions I audited the InsightLoop prompt and found 8 specific break points. Three fixed immediately. Most critical: T1/T2/T3 source tier labels were AI-inferred based on source appearance, not verified against any domain standard. A blog called "Coffee Industry Trends 2026" was labelled T1. The corrected prompt adds explicit domain rules, a verification step, and an under-source flag. These are product decisions, not engineering ones.</li>
       </ul>
 
       <h2>What Was Validated (3 Eval Sessions)</h2>
       <ul>
-        <li><strong>Session 1 — AI Research Tools Market (PM audience):</strong> 15 sources, T1/T2 dominant (a16z, Bessemer, MIT, Gartner). 3 statistics spot-checked. All verified. Contradiction detected unprompted. Verdict: <strong>Pass.</strong></li>
-        <li><strong>Session 2 — Knowledge Worker Burnout (CPO audience):</strong> 15 sources including Gallup, Harvard, Nature Human Behavior. Contradiction caught: wellness apps show 40%+ attrition in PMC data vs. 82% positive ROI in CEO surveys. Resolved analytically. Brief: 578 words. Verdict: <strong>Pass.</strong></li>
-        <li><strong>Session 3 — Seattle Cafe Success Indicators (cafe owner audience):</strong> 8 sources, 6 mislabeled. A trade blog labelled T1. A Medium article labelled T2. Root cause: tier inference fails when T1/T2 sources are scarce. This directly produced a Phase 2 requirement: domain whitelist for verified tier classification. Verdict: <strong>Partial fail — use case boundary documented.</strong></li>
+        <li><strong>Session 1, AI Research Tools Market (PM audience):</strong> 15 sources, T1/T2 dominant (a16z, Bessemer, MIT, Gartner). 3 statistics spot-checked. All verified. Contradiction detected unprompted. Verdict: <strong>Pass.</strong></li>
+        <li><strong>Session 2, Knowledge Worker Burnout (CPO audience):</strong> 15 sources including Gallup, Harvard, Nature Human Behavior. Contradiction caught: wellness apps show 40%+ attrition in PMC data vs. 82% positive ROI in CEO surveys. Resolved analytically. Brief: 578 words. Verdict: <strong>Pass.</strong></li>
+        <li><strong>Session 3, Seattle Cafe Success Indicators (cafe owner audience):</strong> 8 sources, 6 mislabeled. A trade blog labelled T1. A Medium article labelled T2. Root cause: tier inference fails when T1/T2 sources are scarce. This directly produced a Phase 2 requirement: domain whitelist for verified tier classification. Verdict: <strong>Partial fail. Use case boundary documented.</strong></li>
       </ul>
-      <p>Use case boundary: InsightLoop performs well on topics where T1/T2 institutional sources are abundant — enterprise, financial, regulatory, research-heavy domains. For hyper-local or niche consumer questions, users should apply additional verification.</p>
+      <p>Use case boundary: InsightLoop performs well on topics where T1/T2 institutional sources are abundant: enterprise, financial, regulatory, research-heavy domains. For hyper-local or niche consumer questions, users should apply additional verification.</p>
 
       <h2>What I Learned</h2>
       <ul>
-        <li><strong>Prompt engineering is product design.</strong> The 8 break points in the InsightLoop prompt were not bugs in someone else's code. They were gaps in the product spec. Fixing them required the same thinking as writing a PRD: what should the system do in this edge case? Constraint setting, step gating, output format spec, failure handling — these are product decisions.</li>
+        <li><strong>Prompt engineering is product design.</strong> The 8 break points in the InsightLoop prompt were not bugs in someone else's code. They were gaps in the product spec. Fixing them required the same thinking as writing a PRD: what should the system do in this edge case? Constraint setting, step gating, output format spec, failure handling. These are product decisions.</li>
         <li><strong>Know the difference between validated and hypothesis.</strong> The core workflow is validated. The tier classification system is partially fixed by prompt, not fully fixed by architecture. Cross-team memory and pricing require customer discovery. Any sharp interviewer will ask where the evidence ends and the assumption begins.</li>
         <li><strong>Testing where a product fails is more valuable than only testing where it succeeds.</strong> Session 3 was uncomfortable. But the Session 3 finding directly produced a Phase 2 engineering requirement.</li>
       </ul>
@@ -1145,7 +1239,7 @@ a:hover { text-decoration: underline; }
       <h2>Roadmap</h2>
       <ul>
         <li><strong>Phase 0&ndash;1 (Done, March 2026):</strong> 4-step workflow, source tiering, contradiction detection, proactive suggestions, published to MuleRun.</li>
-        <li><strong>Phase 2 (Months 1&ndash;2):</strong> Customer discovery interviews first. Domain whitelist for enforced tier classification. Cross-session memory, SSO, team sharing — if discovery validates demand.</li>
+        <li><strong>Phase 2 (Months 1&ndash;2):</strong> Customer discovery interviews first. Domain whitelist for enforced tier classification. Cross-session memory, SSO, team sharing (if discovery validates demand).</li>
         <li><strong>Phase 3 (Months 2&ndash;4):</strong> Internal document upload as T4 source tier. Topic watchlist with proactive alerts. SOC 2 audit start.</li>
         <li><strong>Phase 4 (Months 4&ndash;9):</strong> Enterprise tier, data residency, API access. Extended by SOC 2 observation period (6-month minimum) and enterprise sales cycles.</li>
       </ul>
@@ -1363,34 +1457,34 @@ a:hover { text-decoration: underline; }
       <p>Instagram's Following feed shows everything from everyone you follow, in an order you didn't choose. For users who follow a mix of friends, creators, news, and brands, the feed becomes noise. There's no way to say "I want cooking content right now" or "I only want to see friends this morning." Content control is all-or-nothing: follow or unfollow, nothing in between.</p>
 
       <h2>The Idea</h2>
-      <p>Instagram Curated adds a lightweight content filtering layer to the existing Following feed. Users tag accounts they follow with categories — Food, Travel, News, Friends, Work — and choose which categories to surface at any given time. A time-of-day toggle lets them set a default mode: quiet mornings, social evenings. No new algorithm. No new feed. Just intentional control over what's already there.</p>
+      <p>Instagram Curated adds a lightweight content filtering layer to the existing Following feed. Users tag accounts they follow with categories (Food, Travel, News, Friends, Work) and choose which categories to surface at any given time. A time-of-day toggle lets them set a default mode: quiet mornings, social evenings. No new algorithm. No new feed. Just intentional control over what's already there.</p>
 
       <h2>What I Built</h2>
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin:1rem 0 1.5rem;">
         <div style="background:var(--card);border:1px solid var(--border);border-radius:10px;padding:1.25rem;">
-          <div style="font-size:0.75rem;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;color:var(--accent);margin-bottom:0.5rem;">01 &mdash; PRD</div>
+          <div style="font-size:0.75rem;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;color:var(--accent);margin-bottom:0.5rem;">01: PRD</div>
           <div style="font-size:0.875rem;color:var(--fg2);line-height:1.5;">Full product requirements document: problem framing, user stories, acceptance criteria, edge cases, and success metrics. Written for a real internal pitch.</div>
         </div>
         <div style="background:var(--card);border:1px solid var(--border);border-radius:10px;padding:1.25rem;">
-          <div style="font-size:0.75rem;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;color:var(--accent);margin-bottom:0.5rem;">02 &mdash; Competitive Analysis</div>
+          <div style="font-size:0.75rem;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;color:var(--accent);margin-bottom:0.5rem;">02: Competitive Analysis</div>
           <div style="font-size:0.875rem;color:var(--fg2);line-height:1.5;">Mapped how Twitter Lists, TikTok filters, LinkedIn feed controls, and Pinterest boards handle content curation. Identified the whitespace Instagram occupies.</div>
         </div>
         <div style="background:var(--card);border:1px solid var(--border);border-radius:10px;padding:1.25rem;">
-          <div style="font-size:0.75rem;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;color:var(--accent);margin-bottom:0.5rem;">03 &mdash; Working Prototype</div>
+          <div style="font-size:0.75rem;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;color:var(--accent);margin-bottom:0.5rem;">03: Working Prototype</div>
           <div style="font-size:0.875rem;color:var(--fg2);line-height:1.5;">Interactive mobile prototype built on Replit. Shows the full flow: category tagging, filter activation, time-of-day toggle, and curated feed preview.</div>
         </div>
         <div style="background:var(--card);border:1px solid var(--border);border-radius:10px;padding:1.25rem;">
-          <div style="font-size:0.75rem;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;color:var(--accent);margin-bottom:0.5rem;">04 &mdash; Monetization Strategy</div>
+          <div style="font-size:0.75rem;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;color:var(--accent);margin-bottom:0.5rem;">04: Monetization Strategy</div>
           <div style="font-size:0.875rem;color:var(--fg2);line-height:1.5;">Explored where Curated creates advertiser value: verified category reach, intent-based placement, and creator analytics for niche audience segments.</div>
         </div>
         <div style="background:var(--card);border:1px solid var(--border);border-radius:10px;padding:1.25rem;grid-column:1/-1;">
-          <div style="font-size:0.75rem;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;color:var(--accent);margin-bottom:0.5rem;">05 &mdash; Case Study</div>
+          <div style="font-size:0.75rem;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;color:var(--accent);margin-bottom:0.5rem;">05: Case Study</div>
           <div style="font-size:0.875rem;color:var(--fg2);line-height:1.5;">End-to-end writeup: product thinking, design decisions, trade-offs, and what I'd validate first if this were a real 0-to-1 project inside Meta.</div>
         </div>
       </div>
 
       <h2>Why This Matters as a Portfolio Piece</h2>
-      <p>This project shows PM work without a team, a budget, or a company behind it. The insight came from being a real user who wanted something that didn't exist. The deliverables — PRD, competitive analysis, prototype, monetization thinking — are the same artifacts a PM would produce for an internal pitch. The goal wasn't to build for the sake of building. It was to think like a product person about a problem that affects hundreds of millions of users.</p>
+      <p>This project shows PM work without a team, a budget, or a company behind it. The insight came from being a real user who wanted something that didn't exist. The deliverables (PRD, competitive analysis, prototype, monetization thinking) are the same artifacts a PM would produce for an internal pitch. The goal wasn't to build for the sake of building. It was to think like a product person about a problem that affects hundreds of millions of users.</p>
 
       <div style="margin-top:2rem;padding-top:1.5rem;border-top:1px solid var(--border);display:flex;gap:1rem;flex-wrap:wrap;">
         <a href="https://mobile-prototype-builder.replit.app/" target="_blank" class="btn-primary" style="display:inline-block;background:var(--accent);color:#fff;padding:0.65rem 1.25rem;border-radius:8px;font-weight:600;font-size:0.875rem;text-decoration:none;">View prototype &rarr;</a>
@@ -1414,8 +1508,8 @@ a:hover { text-decoration: underline; }
     </div>
     <div class="case-body">
       <h2>The Problem</h2>
-      <p>Women 40+ with knee pain aren't held back by lack of knowledge. They're held back by fear. Fear of making it worse. Fear of looking stupid in a gym. Fear that movement at their age means injury. Every existing fitness app assumes the user wants to push harder. This one assumes the user is scared — and starts there.</p>
-      <p>8 discovery interviews before a line of code was written. The finding that changed the design direction: <em>daughters are the gatekeepers</em>. Women in this age group don't discover apps themselves — their daughters find them. The product had to earn the daughter's trust first.</p>
+      <p>Women 40+ with knee pain aren't held back by lack of knowledge. They're held back by fear. Fear of making it worse. Fear of looking stupid in a gym. Fear that movement at their age means injury. Every existing fitness app assumes the user wants to push harder. This one assumes the user is scared, and starts there.</p>
+      <p>8 discovery interviews before a line of code was written. The finding that changed the design direction: <em>daughters are the gatekeepers</em>. Women in this age group don't discover apps themselves: their daughters find them. The product had to earn the daughter's trust first.</p>
 
       <h2>Key Discovery Findings</h2>
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin:1rem 0 1.5rem;">
@@ -1429,7 +1523,7 @@ a:hover { text-decoration: underline; }
         </div>
         <div style="background:var(--card);border:1px solid var(--border);border-radius:10px;padding:1.25rem;">
           <div style="font-weight:700;font-size:0.875rem;color:var(--fg);margin-bottom:0.4rem;">The gym is not viable</div>
-          <div style="font-size:0.875rem;color:var(--fg2);line-height:1.5;">Every exercise had to work at home, without equipment. Gym imagery anywhere in the app was a disqualifier — it signals a world they don't belong to.</div>
+          <div style="font-size:0.875rem;color:var(--fg2);line-height:1.5;">Every exercise had to work at home, without equipment. Gym imagery anywhere in the app was a disqualifier: it signals a world they don't belong to.</div>
         </div>
         <div style="background:var(--card);border:1px solid var(--border);border-radius:10px;padding:1.25rem;">
           <div style="font-weight:700;font-size:0.875rem;color:var(--fg);margin-bottom:0.4rem;">Daughters as decision-makers</div>
@@ -1438,18 +1532,18 @@ a:hover { text-decoration: underline; }
       </div>
 
       <h2>The 30-Day Program</h2>
-      <p>The program is structured to build confidence before it builds strength. Each week has a single focus — one thing to walk away with:</p>
+      <p>The program is structured to build confidence before it builds strength. Each week has a single focus, one thing to walk away with:</p>
       <ul>
-        <li><strong>Week 1 — Feel Safe:</strong> Micro-movements only. No pain, no strain. The goal is a single day of "that wasn't scary."</li>
-        <li><strong>Week 2 — Build Strength:</strong> Gentle resistance. Exercises add resistance only once pain check-ins trend positive.</li>
-        <li><strong>Week 3 — Move Freely:</strong> Range of motion work. More complex movement patterns introduced gradually.</li>
-        <li><strong>Week 4 — Walk Confidently:</strong> Full sequences. By week four, the user has a daily routine they own.</li>
+        <li><strong>Week 1: Feel Safe:</strong> Micro-movements only. No pain, no strain. The goal is a single day of "that wasn't scary."</li>
+        <li><strong>Week 2: Build Strength:</strong> Gentle resistance. Exercises add resistance only once pain check-ins trend positive.</li>
+        <li><strong>Week 3: Move Freely:</strong> Range of motion work. More complex movement patterns introduced gradually.</li>
+        <li><strong>Week 4: Walk Confidently:</strong> Full sequences. By week four, the user has a daily routine they own.</li>
       </ul>
 
       <h2>Core Features</h2>
       <ul>
         <li><strong>Bilingual toggle:</strong> Switch between English and Hindi mid-session. Native copy, not auto-translated text.</li>
-        <li><strong>Daily pain check-in:</strong> 0–10 scale before each session. If pain is above threshold, the app suggests a lighter session — never overrides the user.</li>
+        <li><strong>Daily pain check-in:</strong> 0–10 scale before each session. If pain is above threshold, the app suggests a lighter session and never overrides the user.</li>
         <li><strong>Safe Mode:</strong> A one-tap override that pauses the program and shows only rest + gentle stretch options. User is always in control.</li>
         <li><strong>Micro-education clips:</strong> Short, calm explanations of why each exercise helps the knee. Builds trust through knowledge, not jargon.</li>
       </ul>
@@ -1478,31 +1572,31 @@ a:hover { text-decoration: underline; }
     </div>
     <div class="case-body">
       <h2>The Design Principle</h2>
-      <p>Every design decision in Move Mitra starts from a single question: <em>does this reduce anxiety, or does it add to it?</em> Most fitness apps are aspirational — they show what users could become. Move Mitra shows what users can do today, safely. The visual language, the copy tone, the interaction patterns — all of it is calibrated to feel calm before it feels capable.</p>
+      <p>Every design decision in Move Mitra starts from a single question: <em>does this reduce anxiety, or does it add to it?</em> Most fitness apps are aspirational: they show what users could become. Move Mitra shows what users can do today, safely. The visual language, the copy tone, the interaction patterns: all calibrated to feel calm before it feels capable.</p>
 
       <h2>Bilingual by Design, Not by Translation</h2>
-      <p>Hindi support is not a localization feature. It's a core product decision. Auto-translated text signals that you were an afterthought. Native Hindi copy — written for the register and idiom of the 40+ age group — signals that you were the primary user.</p>
+      <p>Hindi support is not a localization feature. It's a core product decision. Auto-translated text signals that you were an afterthought. Native Hindi copy, written for the register and idiom of the 40+ age group, signals that you were the primary user.</p>
       <p>The toggle is always visible. Switching language is instant and persistent. The app remembers which language the user chose and opens with it on the next session. This is a trust feature, not a language feature.</p>
 
       <h2>Onboarding: Three Screens, Under Two Minutes</h2>
       <p>No account required to start. No email gate. The first screen reads: <em>"Knee pain? Don't worry. Let's start moving safely together."</em> That's the entire value proposition in two sentences. The onboarding flow has three steps:</p>
       <ul>
         <li><strong>Screen 1:</strong> Language preference. English or Hindi. No other setup.</li>
-        <li><strong>Screen 2:</strong> A single question — "Where is your pain today, from 0 to 10?" — to calibrate the first session.</li>
+        <li><strong>Screen 2:</strong> A single question, "Where is your pain today, from 0 to 10?", to calibrate the first session.</li>
         <li><strong>Screen 3:</strong> Week 1, Day 1 of the program begins immediately.</li>
       </ul>
       <p>There is no "create your profile" step. No age, weight, or fitness level asked. The app adapts based on daily pain check-ins, not intake forms.</p>
 
       <h2>Safe Mode: Control That Feels Like Care</h2>
-      <p>Safe Mode is a one-tap option that appears on every exercise screen. Tapping it pauses the current session and shows only gentle stretches and rest guidance. The key design decision: the app never activates Safe Mode automatically. The user has to choose it. This preserves agency — the feeling that you are in control of your body — which was the primary emotional barrier identified in research.</p>
+      <p>Safe Mode is a one-tap option that appears on every exercise screen. Tapping it pauses the current session and shows only gentle stretches and rest guidance. The key design decision: the app never activates Safe Mode automatically. The user has to choose it. This preserves agency (the feeling that you are in control of your body), which was the primary emotional barrier identified in research.</p>
 
       <h2>Visual Design Decisions</h2>
       <ul>
         <li><strong>Warm greens:</strong> Calming, not clinical. Avoid hospital or pharmaceutical blues.</li>
         <li><strong>Minimum 16px text:</strong> Non-negotiable for this age group. Comfort over density.</li>
-        <li><strong>No gym imagery:</strong> Every illustration shows home settings — a chair, a mat, a floor. No dumbbells, no equipment, no aspirational bodies.</li>
+        <li><strong>No gym imagery:</strong> Every illustration shows home settings: a chair, a mat, a floor. No dumbbells, no equipment, no aspirational bodies.</li>
         <li><strong>Heart icon brand mark:</strong> Signals care, not performance.</li>
-        <li><strong>Physiotherapy-validated exercises:</strong> All movements reviewed for safety. This is noted in the app — it matters to the daughter doing the research.</li>
+        <li><strong>Physiotherapy-validated exercises:</strong> All movements reviewed for safety. This is noted in the app, and it matters to the daughter doing the research.</li>
       </ul>
 
       <h2>What This Design Brief Proves</h2>
@@ -1527,6 +1621,8 @@ a:hover { text-decoration: underline; }
       <a href="https://www.linkedin.com/in/singh-pallavi-singh/" target="_blank">LinkedIn</a>
       &nbsp;&middot;&nbsp;
       <a href="https://github.com/pallavising48?tab=repositories" target="_blank">GitHub</a>
+      &nbsp;&middot;&nbsp;
+      <a href="https://substack.com/@palsin" target="_blank">Substack</a>
       &nbsp;&middot;&nbsp;Seattle, WA
     </div>
   </div>
@@ -1635,4 +1731,391 @@ html = html_template.replace('__PHOTO__', photo_b64)
 
 with open('C:/Users/palsi/OneDrive/Desktop/Portfolio/index.html', 'w', encoding='utf-8') as f:
     f.write(html)
-print(f'Done. File size: {len(html):,} chars')
+print(f'index.html: {len(html):,} chars')
+
+# ── Teaching & Speaking page ──────────────────────────────────────────────────
+
+teaching_template = """<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Teaching &amp; Speaking | Pallavi Singh</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-padding-top: 80px; }
+:root {
+  --bg: #F6F4EF;
+  --fg: #1C1B19;
+  --fg2: #4A4740;
+  --fg3: #5E5A51;
+  --accent: #1F5F5B;
+  --border: #DDD8CD;
+  --border2: #EAE6DD;
+  --white: #FFFFFF;
+  --card: #EFECE5;
+}
+body { font-family: 'IBM Plex Sans', 'Helvetica Neue', Arial, sans-serif; background: var(--bg); color: var(--fg); -webkit-font-smoothing: antialiased; font-size: 16px; line-height: 1.6; }
+a { color: var(--accent); text-decoration: none; }
+a:hover { text-decoration: underline; }
+/* NAV */
+.nav { position: sticky; top: 0; z-index: 100; background: rgba(246,244,239,0.96); backdrop-filter: blur(8px); border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; padding: 1.5rem 6rem; }
+.nav-name { font-family: 'Fraunces', Georgia, serif; font-size: 1.25rem; font-weight: 600; color: var(--fg); text-decoration: none; }
+.nav-name:hover { text-decoration: none; }
+.nav-links { display: flex; gap: 2.25rem; list-style: none; }
+.nav-links a { font-size: 0.9375rem; font-weight: 500; color: var(--fg); }
+.nav-links a.accent { color: var(--accent); }
+.nav-links a:hover { text-decoration: none; opacity: 0.65; }
+/* BUTTONS */
+.btn-primary { display: inline-flex; align-items: center; height: 48px; padding: 0 24px; background: var(--accent); color: var(--white); border-radius: 8px; font-weight: 500; font-size: 0.9375rem; }
+.btn-primary:hover { opacity: 0.85; text-decoration: none; }
+.btn-sm-out { display: inline-flex; align-items: center; height: 40px; padding: 0 18px; border: 1px solid var(--border); color: var(--fg); border-radius: 8px; font-weight: 500; font-size: 0.875rem; }
+.btn-sm-out:hover { opacity: 0.65; text-decoration: none; }
+.btn-cta { display: inline-flex; align-items: center; height: 52px; padding: 0 28px; background: #F6F4EF; color: var(--fg); border-radius: 8px; font-weight: 600; font-size: 0.9375rem; white-space: nowrap; border: none; cursor: pointer; font-family: inherit; }
+.btn-cta:hover { opacity: 0.85; text-decoration: none; }
+/* PILLS */
+.pill-row { display: flex; gap: 0.5rem; flex-wrap: wrap; }
+.pill { padding: 5px 12px; border-radius: 999px; font-size: 0.75rem; font-weight: 600; }
+.pill-live { background: #D8EDE3; color: #1C5A3C; }
+.pill-beyond { background: #E8DEF3; color: #4B2A73; }
+.pill-proto { background: #FBEBD3; color: #7A4A0C; }
+.pill-mvp { background: #DCE8F6; color: #1D4575; }
+.pill-data { background: #F4DDDA; color: #7A2A20; }
+.pill-ent { background: #ECEAE4; color: #3D3A34; }
+/* SECTIONS */
+.section { padding: 3.5rem 6rem 0; }
+.section-inner { max-width: 1440px; margin: 0 auto; }
+.section-head { margin-bottom: 2rem; }
+.section-title { font-family: 'Fraunces', Georgia, serif; font-size: 2.5rem; font-weight: 500; }
+.section-sub { font-size: 1rem; color: var(--fg3); margin-top: 0.5rem; }
+/* PAGE HEADER */
+.page-header { padding: 3.5rem 6rem 0; }
+.page-header-inner { max-width: 1440px; margin: 0 auto; padding-bottom: 2.5rem; border-bottom: 1px solid var(--border); }
+.page-h1 { font-family: 'Fraunces', Georgia, serif; font-size: clamp(2.25rem, 4vw, 3.5rem); font-weight: 500; letter-spacing: -0.02em; margin-bottom: 0.75rem; }
+.page-sub { font-size: 1.125rem; color: var(--fg3); max-width: 680px; }
+/* STAT STRIP */
+.stat-strip { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1.5rem; }
+.stat-tile { background: var(--white); border: 1px solid var(--border); border-radius: 16px; padding: 1.75rem 1.5rem; display: flex; flex-direction: column; gap: 0.5rem; }
+.stat-num { font-family: 'Fraunces', Georgia, serif; font-size: 2.5rem; font-weight: 600; color: var(--accent); line-height: 1; }
+.stat-lbl { font-size: 0.875rem; color: var(--fg2); line-height: 1.4; }
+/* WORKSHOP CARDS */
+.teach-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2rem; }
+.teach-card { background: var(--white); border: 1px solid var(--border); border-radius: 16px; padding: 2rem; display: flex; flex-direction: column; gap: 1rem; }
+.teach-eyebrow { font-size: 0.8125rem; font-weight: 600; color: var(--fg3); text-transform: uppercase; letter-spacing: 0.08em; }
+.teach-card-title { font-family: 'Fraunces', Georgia, serif; font-size: 1.25rem; font-weight: 500; line-height: 1.3; }
+.teach-card-meta { display: flex; flex-direction: column; gap: 0.3rem; font-size: 0.875rem; color: var(--fg2); padding-top: 0.75rem; border-top: 1px solid var(--border2); }
+.teach-card-meta strong { color: var(--fg); font-weight: 600; margin-right: 0.3rem; }
+.teach-numbers { display: flex; align-items: flex-end; gap: 1.75rem; padding-top: 0.25rem; }
+.teach-num-col { display: flex; flex-direction: column; gap: 0.2rem; }
+.teach-num-big { font-family: 'Fraunces', Georgia, serif; font-size: 2.5rem; font-weight: 600; color: var(--fg); line-height: 1; }
+.teach-num-mid { font-family: 'Fraunces', Georgia, serif; font-size: 1.5rem; font-weight: 500; color: var(--fg2); line-height: 1; }
+.teach-num-sm { opacity: 0.65; }
+.teach-num-lbl { font-size: 0.6875rem; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--fg3); }
+.teach-reg-note { font-size: 0.8125rem; color: var(--fg3); font-style: italic; }
+.teach-btn-row { display: flex; gap: 0.75rem; flex-wrap: wrap; }
+.teach-quotes { display: flex; flex-direction: column; gap: 0.75rem; padding-top: 0.75rem; border-top: 1px solid var(--border2); }
+.teach-quote { font-size: 0.9375rem; color: var(--fg2); line-height: 1.65; padding-left: 1rem; border-left: 3px solid var(--accent); font-style: italic; }
+/* MENTORING */
+.mentor-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.5rem; }
+.mentor-card { background: var(--white); border: 1px solid var(--border); border-radius: 12px; padding: 1.5rem; display: flex; flex-direction: column; gap: 0.75rem; }
+.mentor-title { font-family: 'Fraunces', Georgia, serif; font-size: 1.125rem; font-weight: 500; line-height: 1.3; }
+.mentor-desc { font-size: 0.9375rem; color: var(--fg2); line-height: 1.55; flex: 1; }
+.mentor-link { font-size: 0.9375rem; font-weight: 600; }
+/* CTA */
+.teach-cta { margin: 3.5rem 0 3rem; padding: 3.5rem 4rem; background: var(--fg); border-radius: 20px; display: flex; justify-content: space-between; align-items: center; gap: 2rem; flex-wrap: wrap; }
+.teach-cta-title { font-family: 'Fraunces', Georgia, serif; font-size: 2rem; font-weight: 500; color: #F6F4EF; }
+/* RESPONSIVE */
+@media (max-width: 900px) {
+  html { scroll-padding-top: 64px; }
+  .nav { padding: 1rem 1.5rem; }
+  .nav-links { display: none; }
+  .page-header { padding: 2.5rem 1.5rem 0; }
+  .section { padding: 3rem 1.5rem 0; }
+  .stat-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .teach-grid { grid-template-columns: 1fr; }
+  .mentor-grid { grid-template-columns: 1fr; }
+  .teach-cta { padding: 2rem 1.5rem; margin: 2rem 0 1.5rem; flex-direction: column; align-items: flex-start; }
+}
+@media (max-width: 540px) {
+  .stat-strip { grid-template-columns: 1fr; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .status-dot { animation: none; }
+}
+/* VIDEO PLAYER */
+.yt-player { position: relative; border-radius: 10px; overflow: hidden; cursor: pointer; background: #000; margin-top: 1rem; }
+.yt-thumb { width: 100%; display: block; aspect-ratio: 16/9; object-fit: cover; }
+.yt-play { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; background: none; border: none; cursor: pointer; width: 100%; padding: 0; }
+.yt-play svg { filter: drop-shadow(0 2px 8px rgba(0,0,0,0.4)); transition: transform 0.15s; }
+.yt-player:hover .yt-play svg { transform: scale(1.1); }
+.yt-player.playing { aspect-ratio: 16/9; }
+/* MODAL */
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); border: 0; }
+.modal-overlay { position: fixed; inset: 0; background: rgba(28,27,25,0.65); z-index: 500; display: flex; align-items: center; justify-content: center; padding: 1.5rem; opacity: 0; pointer-events: none; transition: opacity 0.2s; }
+.modal-overlay.open { opacity: 1; pointer-events: auto; }
+.modal-box { background: var(--white); border-radius: 16px; padding: 2.5rem; width: 100%; max-width: 540px; position: relative; max-height: 90vh; overflow-y: auto; }
+.modal-close { position: absolute; top: 1.25rem; right: 1.25rem; border: none; background: none; font-size: 1.25rem; cursor: pointer; color: var(--fg2); padding: 0.25rem; line-height: 1; font-family: inherit; }
+.modal-close:hover { color: var(--fg); }
+.modal-title { font-family: 'Fraunces', Georgia, serif; font-size: 1.75rem; font-weight: 500; margin-bottom: 1.5rem; }
+.modal-form { display: flex; flex-direction: column; gap: 1rem; }
+.form-group { display: flex; flex-direction: column; gap: 0.35rem; }
+.form-group label { font-size: 0.875rem; font-weight: 600; color: var(--fg); }
+.opt { font-weight: 400; color: var(--fg2); }
+.form-group input, .form-group textarea { border: 1px solid var(--border); border-radius: 8px; padding: 0.75rem 1rem; font-size: 0.9375rem; font-family: inherit; color: var(--fg); background: var(--bg); outline: none; }
+.form-group input:focus, .form-group textarea:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(31,95,91,0.12); }
+.form-group textarea { min-height: 110px; resize: vertical; }
+.form-status { font-size: 0.9375rem; min-height: 1.4rem; }
+.form-status.ok { color: #1C5A3C; }
+.form-status.err { color: #7A2A20; }
+.btn-submit { align-self: flex-start; height: 48px; padding: 0 24px; background: var(--accent); color: var(--white); border: none; border-radius: 8px; font-size: 0.9375rem; font-weight: 500; cursor: pointer; font-family: inherit; }
+.btn-submit:hover { opacity: 0.85; }
+.btn-submit:disabled { opacity: 0.5; cursor: not-allowed; }
+@media (max-width: 540px) {
+  .modal-box { padding: 1.75rem 1.25rem; }
+}
+</style>
+</head>
+<body>
+
+<nav class="nav">
+  <a class="nav-name" href="/">Pallavi Singh</a>
+  <ul class="nav-links">
+    <li><a href="/">Portfolio</a></li>
+    <li><a href="/teaching" class="accent">Teaching &amp; Speaking</a></li>
+    <li><a href="/#contact">Contact</a></li>
+  </ul>
+</nav>
+
+<!-- PAGE HEADER -->
+<div class="page-header">
+  <div class="page-header-inner">
+    <h1 class="page-h1">Teaching &amp; Speaking</h1>
+    <p class="page-sub">I teach non-technical professionals to build real AI workflows, hands-on and in plain English.</p>
+  </div>
+</div>
+
+<!-- STAT STRIP -->
+<section class="section">
+  <div class="section-inner">
+    <div class="stat-strip">
+      <div class="stat-tile">
+        <span class="stat-num">3</span>
+        <span class="stat-lbl">live AI workshops</span>
+      </div>
+      <div class="stat-tile">
+        <span class="stat-num">174</span>
+        <span class="stat-lbl">registrations across 3 sessions</span>
+      </div>
+      <div class="stat-tile">
+        <span class="stat-num">500+</span>
+        <span class="stat-lbl">students taught as a Graduate Teaching Assistant at UIC, with 61% performance improvement</span>
+      </div>
+      <div class="stat-tile">
+        <span class="stat-num">2</span>
+        <span class="stat-lbl">hackathon teams mentored, 1 winner</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- WORKSHOPS -->
+<section class="section" id="workshops">
+  <div class="section-inner">
+    <div class="section-head">
+      <h2 class="section-title">Workshops</h2>
+    </div>
+    <div class="teach-grid">
+__WORKSHOP_CARDS__
+    </div>
+  </div>
+</section>
+
+<!-- MENTORING -->
+<section class="section" id="mentoring">
+  <div class="section-inner">
+    <div class="section-head">
+      <h2 class="section-title">Mentoring</h2>
+    </div>
+    <div class="mentor-grid">
+      <div class="mentor-card">
+        <h3 class="mentor-title">MediMate Foundation Healthcare Innovation Hackathon</h3>
+        <p class="mentor-desc">Coached 2 teams from concept to deployed build. 1 team won.</p>
+      </div>
+      <div class="mentor-card">
+        <h3 class="mentor-title">The Hackathon Mentor Playbook</h3>
+        <p class="mentor-desc">A free Notion guide for mentors.</p>
+        <a href="https://fluorescent-nape-0e9.notion.site/The-Hackathon-Mentor-Playbook-3c7501561dd2818193b4f96101270b5c" class="mentor-link" target="_blank">Read the playbook &rarr;</a>
+      </div>
+      <div class="mentor-card">
+        <div class="teach-eyebrow">Upcoming</div>
+        <h3 class="mentor-title">Ship It Society</h3>
+        <p class="mentor-desc">Fremont High School hackathon club. Talk: &ldquo;Why Find Your First 5 Customers Before You Build?&rdquo;</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- TOPICS I TEACH -->
+<section class="section">
+  <div class="section-inner">
+    <div class="section-head">
+      <h2 class="section-title">Topics I teach</h2>
+    </div>
+    <div class="pill-row">
+      <span class="pill pill-beyond">No-code AI automation</span>
+      <span class="pill pill-mvp">Claude Skills</span>
+      <span class="pill pill-proto">Building with Claude Code</span>
+      <span class="pill pill-data">Evals for non-technical teams</span>
+      <span class="pill pill-ent">Building safely with AI</span>
+      <span class="pill pill-live">Portfolio building with AI</span>
+    </div>
+  </div>
+</section>
+
+<!-- FORMATS -->
+<section class="section">
+  <div class="section-inner">
+    <div class="section-head">
+      <h2 class="section-title">Formats</h2>
+    </div>
+    <div class="pill-row">
+      <span class="pill pill-live">Live workshop</span>
+      <span class="pill pill-mvp">Hands-on build session</span>
+      <span class="pill pill-ent">Mentoring</span>
+      <span class="pill pill-beyond">Guest lecture</span>
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section class="section" style="padding-bottom:3rem;">
+  <div class="section-inner">
+    <div class="teach-cta">
+      <h2 class="teach-cta-title">Bring a hands-on AI session to your team</h2>
+      <button class="btn-cta" id="btn-book">Book a session</button>
+    </div>
+  </div>
+</section>
+
+<!-- MODAL: Book a session -->
+<div class="modal-overlay" id="book-modal" role="dialog" aria-modal="true" aria-labelledby="modal-heading">
+  <div class="modal-box">
+    <button class="modal-close" id="modal-close" aria-label="Close">&times;</button>
+    <h2 class="modal-title" id="modal-heading">Book a session</h2>
+    <form id="book-form" class="modal-form" novalidate>
+      <input type="hidden" name="access_key" value="__WEB3FORMS_KEY__">
+      <input type="hidden" name="subject" value="Enquiry on Hands-on AI session">
+      <input type="hidden" name="from_name" value="Portfolio Teaching Page">
+      <input type="checkbox" name="botcheck" class="sr-only" tabindex="-1" autocomplete="off" aria-hidden="true">
+      <div class="form-group">
+        <label for="f-name">Name</label>
+        <input type="text" id="f-name" name="name" required placeholder="Your name">
+      </div>
+      <div class="form-group">
+        <label for="f-email">Email</label>
+        <input type="email" id="f-email" name="email" required placeholder="you@example.com">
+      </div>
+      <div class="form-group">
+        <label for="f-phone">Contact number <span class="opt">(optional)</span></label>
+        <input type="tel" id="f-phone" name="phone" placeholder="+1 555 000 0000">
+      </div>
+      <div class="form-group">
+        <label for="f-msg">Message</label>
+        <textarea id="f-msg" name="message" required placeholder="Tell me about your team and what you&#39;d like to explore."></textarea>
+      </div>
+      <div id="form-status" class="form-status" role="status"></div>
+      <button type="submit" class="btn-submit">Send</button>
+    </form>
+  </div>
+</div>
+
+<script>
+(function() {
+  document.querySelectorAll('.yt-player').forEach(function(el) {
+    el.addEventListener('click', function() {
+      var embed = el.dataset.embed;
+      el.classList.add('playing');
+      el.innerHTML = '';
+      var iframe = document.createElement('iframe');
+      iframe.src = embed;
+      iframe.setAttribute('allow', 'autoplay; encrypted-media; fullscreen');
+      iframe.setAttribute('allowfullscreen', '');
+      iframe.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;border:none;';
+      el.appendChild(iframe);
+    }, {once: true});
+  });
+
+  var modal = document.getElementById('book-modal');
+  var openBtn = document.getElementById('btn-book');
+  var closeBtn = document.getElementById('modal-close');
+  var form = document.getElementById('book-form');
+  var status = document.getElementById('form-status');
+
+  function openModal() {
+    modal.classList.add('open');
+    document.body.style.overflow = 'hidden';
+    var first = form.querySelector('[name="name"]');
+    if (first) first.focus();
+  }
+  function closeModal() {
+    modal.classList.remove('open');
+    document.body.style.overflow = '';
+  }
+
+  if (openBtn) openBtn.addEventListener('click', openModal);
+  if (closeBtn) closeBtn.addEventListener('click', closeModal);
+  if (modal) modal.addEventListener('click', function(e) {
+    if (e.target === modal) closeModal();
+  });
+  document.addEventListener('keydown', function(e) {
+    if (e.key === 'Escape' && modal && modal.classList.contains('open')) closeModal();
+  });
+
+  if (form) {
+    form.addEventListener('submit', function(e) {
+      e.preventDefault();
+      var btn = form.querySelector('.btn-submit');
+      btn.disabled = true;
+      btn.textContent = 'Sending...';
+      status.textContent = '';
+      status.className = 'form-status';
+      fetch('https://api.web3forms.com/submit', {
+        method: 'POST',
+        body: new FormData(form)
+      })
+      .then(function(r) { return r.json(); })
+      .then(function(result) {
+        if (result.success) {
+          status.textContent = "Thanks, I'll get back to you soon.";
+          status.className = 'form-status ok';
+          form.reset();
+        } else {
+          throw new Error(result.message || 'submission error');
+        }
+      })
+      .catch(function() {
+        status.innerHTML = 'Something went wrong. <a href="https://www.linkedin.com/in/singh-pallavi-singh/" target="_blank">Message me on LinkedIn</a>.';
+        status.className = 'form-status err';
+      })
+      .finally(function() {
+        btn.disabled = false;
+        btn.textContent = 'Send';
+      });
+    });
+  }
+})();
+</script>
+
+</body>
+</html>"""
+
+teaching_html = (teaching_template
+    .replace('__WORKSHOP_CARDS__', WORKSHOP_CARDS_HTML)
+    .replace('__WEB3FORMS_KEY__', WEB3FORMS_KEY))
+
+with open('C:/Users/palsi/OneDrive/Desktop/Portfolio/teaching.html', 'w', encoding='utf-8') as f:
+    f.write(teaching_html)
+print(f'teaching.html: {len(teaching_html):,} chars')
