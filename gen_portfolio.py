@@ -35,7 +35,7 @@ SESSIONS = [
         "quotes": [],
     },
     {
-        "title": "Stop Re-Prompting: Turn a Task You Repeat Every Week into a Reusable Claude Skill",
+        "title": "Stop Re-Prompting: Turn a Repetitive Task into a Reusable Claude Skill",
         "host": "AI-Powered Women Academy, Tooling Tuesday",
         "date": "Dec 8, 2026",
         "audience": "Professionals who use Claude every week",
