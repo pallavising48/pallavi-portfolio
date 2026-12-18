@@ -42,7 +42,7 @@ SESSIONS = [
         "tools": ["Claude Skills"],
         "registrations": 69,
         "live_attendees": None,
-        "recording_url": "",
+        "recording_url": "https://youtu.be/zPnWkxF6RmE",
         "guide_url": "",
         "feedback_url": "",
         "quotes": [],
